@@ -10,7 +10,6 @@ SoC 설계 수업에서 교수님의 지도를 받아 진행했습니다. 기본
 | 언어 | Verilog HDL, Tcl, Makefile |
 | 툴 | Cadence Xcelium 22.03 (시뮬레이션), Genus 22.17 (합성), Innovus 22.17 (PnR) |
 | 공정 라이브러리 | GPDK045 / gsclib045 (45 nm 교육용) |
-| 발표자료 | [중간점검 발표 (.show)](0_DOCS/tiny_project_heeseo_park.show) |
 
 <p align="center">
   <img src="0_DOCS/images/layout.png" width="520" alt="counter6_down 배치배선 레이아웃"><br>
@@ -117,7 +116,7 @@ GPIO, 인터럽트, 버스, 레지스터처럼 SoC에서 자주 쓰는 회로를
 
 ```text
 Basic_SoC_Implementation
-├── 0_DOCS   발표자료, 이미지
+├── 0_DOCS   README 이미지
 ├── 1_RTL    Verilog RTL, 테스트벤치
 ├── 2_SIM    기초 순차회로 시뮬레이션
 ├── 3_SYN    라이브러리, SDC, Genus 스크립트와 합성 결과
