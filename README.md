@@ -1,164 +1,153 @@
-# Basic_SoC_Implementation
-SoC 기본 블럭, Peripheral Macro 설계 및 RTL-to-GDSII
+# Basic SoC Implementation
 
-## 🫡 어서오세요
-환영합니다!! SoC 102에서는 ASIC의 RTL-to-GDSII Flow를 따라 Logic을 Physical Implementation해보아요!!
+**Verilog RTL 설계부터 시뮬레이션, 논리 합성, 배치배선(PnR)까지 디지털 회로의 구현 과정을 실습한 프로젝트입니다.**
 
-기본 논리회로부터 FSM까지 Verilog로 설계하고, 시뮬레이션 → 합성 → 배치배선(PnR)까지 진행한 스크립트와 결과를 단계별로 모아둔 저장소예요.
+SoC 설계 수업에서 교수님의 지도를 받아 진행했습니다. 기본 논리회로와 SoC 구성 블럭을 Verilog로 작성하고, Cadence 상용 툴과 45 nm 교육용 표준 셀 라이브러리로 구현했습니다. 대표 결과물은 레이아웃까지 완성한 **3-bit Modulo-6 Down Counter**입니다.
 
-## 🍕 구성은 다음과 같아요
-
-1. Background
-- 칩을 개발하게 된 사회경제적인 배경과 설계기업의 발달을 함께 살펴보아요.
-- 반도체 개발 환경인 Linux와 친해져 보고 CLI(Command Line Interface)의 편리함에 익숙해져 보아요.
-- 포트폴리오 구성을 위한 VCS(Version Control System)의 운용방법을 숙지하고 GitHub에 나만의 포트폴리오를 구성해보아요.
-
-2. SoC Component Modeling
-- SoC라는 집을 짓기 위한 기본적인 회로 블럭들을 빠르게 점검해요. 조합회로는 물론이거니와 순차회로 그리고 Finite State Machine(FSM)을 가지고 놀다 보면 어느새 SoC 구현을 위한 기본기가 단단해지는 것을 느낄 수 있어요.
-
-3. SoC RTL-to-GDSII
-- 쉬운 Digital회로에서 Finite State Machine(FSM)이 포함된 Peripheral을 설계/검증하고 Physical Implementation 해보아요. 여러분은 CODE를 통한 Software 발달의 놀라운 힘을 경험할 수 있을 거예요.
-
-## 📁 폴더 구조
-
-폴더 번호가 곧 설계 Flow 순서예요.
-
-| 폴더 | 단계 | 내용 |
-| --- | --- | --- |
-| [`0_DOCS`](0_DOCS) | 문서 | Tiny Project 중간점검 발표자료 (`.show`) |
-| [`1_RTL`](1_RTL) | RTL 설계 | Verilog 소스. `2_TINY_PROJECT`, `4_COMB_LOGIC`, `5_SEQ_LOGIC`, `6_FSM`은 테스트벤치와 Makefile도 함께 있어요 |
-| [`2_SIM`](2_SIM) | 시뮬레이션 | `1_TASK` 순차회로의 테스트벤치와 Xcelium 실행 결과, 파이프라인 예제(`4_SAMPLE`) |
-| [`3_SYN`](3_SYN) | 논리 합성 | 라이브러리(`1_LIB`), 제약조건(`2_CONSTRAINTS`), 블럭별 Genus 스크립트·Netlist·리포트(`5_SYN`) |
-| [`4_EC`](4_EC) | 등가성 검증 | 아직 비어 있어요 |
-| [`5_APR`](5_APR) | 배치배선 | LIB/LEF/Cap Table/QRC, 입력 Netlist(`6_GLN`), 블럭별 Innovus 작업 결과(`7_APR`) |
-
-각 단계 안에서는 같은 이름의 하위 폴더가 같은 설계를 가리켜요. 예를 들어 `2_TINY_PROJECT`는 `1_RTL`, `3_SYN/5_SYN`, `5_APR/6_GLN`, `5_APR/7_APR`에 모두 있어요.
-
-실습 가이드(PDF)는 [`3_SYN/0_DOCS/LAB_Instruction.pdf`](3_SYN/0_DOCS/LAB_Instruction.pdf)에서 볼 수 있어요.
-
-## 🧩 설계한 블럭
-
-### 기초 논리회로 — `1_RTL/1_TASK/1_LOGIC_CIRCUIT`
-
-같은 회로를 여러 방식으로 모델링해 비교했어요. 파일 이름 끝의 숫자는 대체로 `1` = Gate-level, `2` = Dataflow(`assign`), `3` = Behavioral(`always`)이에요.
-
-- **조합회로 23종** (`1_Comb_logic`): Half/Full Adder, 4-bit Adder, Carry Lookahead, Adder-Subtractor, BCD Adder, Multiplier, Comparator, Decoder, Priority Encoder, MUX, Three-state MUX 등
-- **순차회로 14종** (`2_Seq_logic`): SR/D Latch, Master-slave DFF, Posedge DFF, JK/T Flip-flop, 비동기 리셋 DFF, DFF/JKFF/TFF 기반 순차회로, Sequence Detector FSM
-
-### SoC 구성 블럭 — `1_RTL/4_COMB_LOGIC`, `5_SEQ_LOGIC`, `6_FSM`
-
-| 분류 | 블럭 | 설명 |
-| --- | --- | --- |
-| 조합 | `gpio_mux` | GPIO 핀에 연결할 신호를 고르는 4:1 MUX |
-| 조합 | `encoder` | 8개 인터럽트 입력용 Priority Encoder |
-| 조합 | `bcd_to_7seg` | BCD → 7-Segment Decoder |
-| 조합 | `comparator` | 32-bit 비교기 |
-| 조합 | `data_bus_driver`, `multiplexed_bus_driver`, `bidirectional_bus_driver` | 8-bit Three-state 버스 드라이버 3종 |
-| 순차 | `d_latch`, `register` | D Latch, 비동기 리셋 레지스터 |
-| 순차 | `fdivider` | 파라미터형 클럭 분주기 (기본 10분주) |
-| 순차 | `shift_register_sipo` | 8-bit 직렬 입력/병렬 출력 시프트 레지스터 |
-| 순차 | `simple_register` | Write Enable이 있는 32-bit 레지스터 |
-| FSM | `FSM1`, `FSM2`, `FSM3` | 출력 방식(`assign` / `always` / Registered)을 달리한 Moore Machine |
-| FSM | `FSM` | 같은 비트가 3번 이상 연속되면 1을 출력하는 Mealy Machine |
-
-## 🚀 Tiny Project: 3-bit Modulo-6 Down Counter
-
-`counter6_down`은 `i_en`이 1일 때 5 → 4 → 3 → 2 → 1 → 0 → 5로 도는 카운터예요. RTL부터 배치배선까지 진행했고, Antenna·Timing·SI를 고려한 라우팅과 Filler 삽입 후 DRC/Connectivity를 확인했어요.
-
-| 단계 | 결과 |
+| 항목 | 내용 |
 | --- | --- |
-| 시뮬레이션 (Xcelium) | 카운트 순환과 Enable 정지 동작을 로그로 확인 |
-| 합성 (Genus) | Cell 15개 (Sequential 3, Combinational 12), 면적 35.226, 전력 약 1.06 µW |
-| 합성 타이밍 | Setup Slack +9.218 ns (Clock 주기 10 ns, slow 0.9 V / 125 °C) |
-| CTS 후 타이밍 (Innovus) | Setup WNS +9.152 ns, 위반 0개, Density 69.6 % |
+| 기간 | 2026.07 – 2026.08 |
+| 언어 | Verilog HDL, Tcl, Makefile |
+| 툴 | Cadence Xcelium 22.03 (시뮬레이션), Genus 22.17 (합성), Innovus 22.17 (PnR) |
+| 공정 라이브러리 | GPDK045 / gsclib045 (45 nm 교육용) |
+| 발표자료 | [중간점검 발표 (.show)](0_DOCS/tiny_project_heeseo_park.show) |
+
+<p align="center">
+  <img src="0_DOCS/images/layout.png" width="520" alt="counter6_down 배치배선 레이아웃"><br>
+  <em>counter6_down의 배치배선 결과 (Innovus)</em>
+</p>
+
+## 대표 프로젝트: 3-bit Modulo-6 Down Counter
+
+`i_en`이 1이면 5 → 4 → 3 → 2 → 1 → 0을 반복하고, 0이면 현재 값을 유지하는 동기식 카운터입니다. 같은 설계를 RTL에서 레이아웃까지 단계별로 구현했습니다.
+
+### 1. RTL 설계
+
+- 동기식 Active-low 리셋이며, 리셋 시 5로 초기화됩니다.
+- 3-bit로 표현되지만 쓰지 않는 값(6, 7)에 들어가도 `default` 분기를 통해 다음 카운트에서 5로 복귀합니다.
+
+![RTL 회로도](0_DOCS/images/rtl_schematic.png)
+
+[RTL 코드](1_RTL/2_TINY_PROJECT/counter6_down.v) · [테스트벤치](1_RTL/2_TINY_PROJECT/tb_counter6_down.v)
+
+### 2. 시뮬레이션
+
+리셋, 5 → 0 순환, `i_en = 0`일 때의 값 유지와 이후 재개를 확인했습니다. 아래 파형은 시뮬레이션에서 나온 VCD로 그렸습니다.
+
+![시뮬레이션 파형](0_DOCS/images/waveform.svg)
+
+### 3. 논리 합성
+
+100 MHz(주기 10 ns) 클럭과 slow corner(0.9 V, 125 °C) 조건으로 합성했습니다.
+
+![합성 후 Gate-level 회로도](0_DOCS/images/gate_schematic.png)
+
+| 지표 | 결과 |
+| --- | --- |
+| 셀 수 | 15개 (Flip-flop 3, 조합 셀 12) |
+| 셀 면적 | 35.226 µm² |
+| 예상 전력 | 약 1.06 µW |
+| Setup slack | +9.218 ns |
+| Critical path | `o_count_reg[2]` → `o_count_reg[1]`, 0.675 ns |
+
+[Netlist](3_SYN/5_SYN/2_TINY_PROJECT/outputs/counter6_down_netlist.v) · [합성 리포트](3_SYN/5_SYN/2_TINY_PROJECT/reports)
+
+### 4. 배치배선
+
+Floorplan → Power Ring/Stripe → 배치 → CTS → 라우팅 → Filler 삽입 → 검증 순서로 진행했습니다. 라우팅에는 Timing-driven, SI-driven, Antenna 수정 옵션을 적용했습니다.
+
+| 지표 | 결과 |
+| --- | --- |
+| Setup WNS (CTS 후) | +9.152 ns, 위반 경로 0개 |
+| Max cap / transition / fanout | 위반 0개 |
+| 배치 밀도 | 69.6 % |
 | Connectivity | 문제 없음 |
-| DRC | **위반 4개** — 전원 링 VDD/VSS 간격 (Metal10, Metal11) |
+| DRC | 전원 링 간격 위반 4개 |
 
-## 📊 진행 현황
+[DRC 리포트](5_APR/7_APR/2_TINY_PROJECT/counter6_down.drc.rpt) · [Connectivity 리포트](5_APR/7_APR/2_TINY_PROJECT/counter6_down.conn.rpt)
 
-✅ 결과 있음 · 🔺 일부 또는 미해결 · ⬜ 결과 없음
+**남은 DRC 위반:** 4개 모두 VDD 링과 VSS 링 사이에서 발생했습니다. 리포트상 두 링의 간격은 0.1 µm인데, 상위 메탈(Metal10, Metal11)은 최소 0.2 µm 이상 떨어져야 합니다. 신호 배선에서는 위반이 없으므로, 링 간격을 넓혀 Floorplan과 전원 배선을 다시 하는 것이 다음 과제입니다.
 
-| 설계 | 시뮬레이션 | 합성 | 배치배선 |
-| --- | :---: | :---: | :---: |
-| 샘플 `counter` | ⬜ | 🔺 재실행한 결과 파일 일부가 비어 있음 | ✅ DRC 위반 0개 |
-| Tiny Project `counter6_down` | ✅ | ✅ | 🔺 DRC 위반 4개 |
-| `1_TASK` 조합회로 23종 | ⬜ RTL만 있음 | ⬜ | ⬜ |
-| `1_TASK` 순차회로 14종 | 🔺 12종 | ✅ 14종 | 🔺 2종 시도, 배치 전 단계 |
-| `4_COMB_LOGIC` 7종 | 🔺 `bcd_to_7seg` | ✅ 7종 | 🔺 `gpio_mux` 시도, 배치 전 단계 |
-| `5_SEQ_LOGIC` 5종 | 🔺 3종 | ✅ 5종 | ⬜ |
-| `6_FSM` Moore 3종 | ✅ 실행 완료 | 🔺 `FSM1`·`FSM2` 실패, `FSM3` 미실행 | ⬜ |
-| `6_FSM` Mealy | ⬜ | ✅ | ⬜ |
+## 구현한 블럭
 
-시뮬레이션은 저장소에 실행 로그가 남아 있는 것만 셌어요. 등가성 검증(`4_EC`)과 GDSII 출력은 아직 없어요.
+### SoC 구성 블럭
 
-### 남은 과제
-- [ ] Tiny Project 전원 링 간격을 조정해 DRC 위반 4개 해결
-- [ ] Moore FSM 수정: 다음 상태 로직이 클럭 `always` 블럭 안에 있어 `FSM1`·`FSM2`가 합성되지 않고(`CDFG-364`), `FSM3`에는 `state` 갱신이 없어요
-- [ ] 클럭 포트 이름이 `clk`가 아닌 설계(`1_TASK` 순차회로, `fdivider`)에 맞는 SDC 작성: 지금은 타이밍 경로가 분석되지 않아요
-- [ ] Conformal LEC로 RTL ↔ Netlist 등가성 검증
+GPIO, 인터럽트, 버스, 레지스터처럼 SoC에서 자주 쓰는 회로를 작은 단위로 설계하고 합성했습니다.
+
+| 블럭 | 기능 | 셀 수 | 면적 (µm²) |
+| --- | --- | ---: | ---: |
+| [`gpio_mux`](1_RTL/4_COMB_LOGIC/1_MUX) | GPIO 핀 신호를 고르는 4:1 MUX | 1 | 7.182 |
+| [`encoder`](1_RTL/4_COMB_LOGIC/2_ENCODER) | 8입력 인터럽트 Priority Encoder | 12 | 19.836 |
+| [`bcd_to_7seg`](1_RTL/4_COMB_LOGIC/3_DECODER) | BCD to 7-segment Decoder | 22 | 30.096 |
+| [`comparator`](1_RTL/4_COMB_LOGIC/4_COMPARATOR) | 32-bit 크기 비교기 | 137 | 224.694 |
+| [`data_bus_driver`](1_RTL/4_COMB_LOGIC/5_THREE_STATE_BUS/1_DATA_BUS_DRIVER) | 8-bit Three-state 버스 드라이버 | 17 | 47.880 |
+| [`multiplexed_bus_driver`](1_RTL/4_COMB_LOGIC/5_THREE_STATE_BUS/2_MULTIPLEXED_BUS_DRIVER) | 두 입력이 동시에 켜지면 출력을 끊는 버스 드라이버 | 17 | 49.248 |
+| [`bidirectional_bus_driver`](1_RTL/4_COMB_LOGIC/5_THREE_STATE_BUS/3_BIDIRECTIONAL_BUS_DRIVER) | 8-bit 양방향 버스 드라이버 | 16 | 38.304 |
+| [`d_latch`](1_RTL/5_SEQ_LOGIC/1_D_LATCH) | D Latch | 1 | 5.472 |
+| [`register`](1_RTL/5_SEQ_LOGIC/2_REGISTER) | 비동기 리셋 레지스터 (1-bit + 4-bit) | 5 | 30.780 |
+| [`fdivider`](1_RTL/5_SEQ_LOGIC/3_FREQ_DIVIDER) | 분주비를 바꿀 수 있는 클럭 분주기 | 15 | 49.932 |
+| [`shift_register_sipo`](1_RTL/5_SEQ_LOGIC/4_SHIFT_REGISTER) | 8-bit 직렬 입력/병렬 출력 시프트 레지스터 | 8 | 49.248 |
+| [`simple_register`](1_RTL/5_SEQ_LOGIC/5_REGISTER_MAP) | Write enable이 있는 32-bit 레지스터 | 32 | 262.656 |
+| [`FSM` (Mealy)](1_RTL/6_FSM/2_MEALY_MACHINE) | 같은 비트가 3번 이상 연속되는지 검출 | 14 | 33.858 |
+
+### 기초 논리회로
+
+- [**조합회로 23종**](1_RTL/1_TASK/1_LOGIC_CIRCUIT/1_Comb_logic): 가산기, Carry Lookahead, BCD 가산기, 곱셈기, 비교기, 디코더, 인코더, MUX. 대부분 Gate-level, Dataflow, Behavioral 세 방식으로 작성했습니다.
+- [**순차회로 14종**](1_RTL/1_TASK/1_LOGIC_CIRCUIT/2_Seq_logic): Latch, D/JK/T Flip-flop, Sequence Detector FSM. 14종 모두 테스트벤치를 만들고 합성했습니다.
+
+## 문제 분석
+
+### Moore FSM이 합성되지 않는 문제
+
+출력 방식을 달리한 Moore FSM 3종 가운데 `FSM1`과 `FSM2`가 합성에서 `Unsynthesizable Process (CDFG-364)` 오류로 멈췄습니다. 시뮬레이션은 오류 없이 끝났지만, 다음 상태(`next`)를 정하는 조합 로직이 클럭 `always` 블럭 안에 들어 있습니다. 이 로직을 `always @(*)`로 분리해야 합니다. `FSM3`는 여기에 더해 `state`를 갱신하는 코드도 빠져 있어 함께 고쳐야 합니다. 시뮬레이션이 끝난다고 해서 하드웨어로 만들 수 있는 코드는 아니라는 점을 보여 준 사례입니다.
+
+### 타이밍 경로가 분석되지 않는 문제
+
+공통 SDC는 클럭 포트 이름을 `clk`로 가정하는데, 기초 순차회로는 `i_Clk` 등, 분주기는 `clk_in`을 씁니다. 그래서 클럭이 정의되지 않았고 타이밍 리포트에 분석된 경로가 없었습니다. 설계별 SDC가 필요합니다.
+
+## 다음 단계
+
+- [ ] 전원 링 간격을 조정해 DRC 위반 해결
+- [ ] Moore FSM의 상태 로직을 분리하고 다시 합성
+- [ ] 설계별 SDC 작성과 타이밍 재분석
+- [ ] Conformal LEC로 RTL과 Netlist의 등가성 검증
 - [ ] GDSII 출력
 
-## ▶️ 실행 방법
+## 저장소 구조
 
-Cadence 툴과 라이선스가 설치된 Linux 환경이 필요해요.
+```text
+Basic_SoC_Implementation
+├── 0_DOCS   발표자료, 이미지
+├── 1_RTL    Verilog RTL, 테스트벤치
+├── 2_SIM    기초 순차회로 시뮬레이션
+├── 3_SYN    라이브러리, SDC, Genus 스크립트와 합성 결과
+├── 4_EC     등가성 검증 (예정)
+└── 5_APR    물리 라이브러리, 입력 Netlist, Innovus 작업 결과
+```
 
-### 0. 경로 바꾸기
+<details>
+<summary><b>실행 방법</b></summary>
 
-`my_syn.tcl`과 `sample.view`에는 작업 서버의 절대 경로가 들어 있어요. 저장소 최상위 폴더에서 한 번 실행해 내 경로로 바꿔주세요.
+Cadence 툴과 라이선스가 설치된 Linux 환경이 필요합니다.
+
+**경로 설정** — 스크립트에 작업 서버의 절대 경로가 들어 있으므로, 저장소 최상위 폴더에서 먼저 실행합니다.
 
 ```bash
 grep -rl '/home/hah013/' --include='my_syn.tcl' --include='sample.view' . | xargs sed -i -E "s#/home/hah013/Basic_SoC_Implemene?tation#$PWD#g"
 ```
 
-### 1. 시뮬레이션 (Xcelium)
+**시뮬레이션**
 
 ```bash
-cd 1_RTL/2_TINY_PROJECT
-make all
+cd 1_RTL/2_TINY_PROJECT && make all
 ```
 
-`make all`은 기존 결과를 지우고(`clean`) 준비 → 컴파일 → Elaboration → 시뮬레이션을 차례로 실행해요. 대부분 SimVision GUI가 열려요.
-
-### 2. 합성 (Genus)
+**합성**
 
 ```bash
-cd 3_SYN/5_SYN/5_SEQ_LOGIC/4_SHIFT_REGISTER
-mkdir -p outputs reports
-genus -files my_syn.tcl
+cd 3_SYN/5_SYN/5_SEQ_LOGIC/4_SHIFT_REGISTER && mkdir -p outputs reports && genus -files my_syn.tcl
 ```
 
-Netlist와 SDC는 `outputs/`에, 타이밍·전력·면적·QoR 리포트는 `reports/`에 저장돼요.
+**배치배선** — GUI와 명령어로 진행했습니다. 명령 기록은 [`innovus.cmd`](5_APR/7_APR/2_TINY_PROJECT/innovus.cmd)에 있습니다.
 
-### 3. 배치배선 (Innovus)
-
-```bash
-cd 5_APR/7_APR/2_TINY_PROJECT
-innovus -stylus
-```
-
-자동 실행 스크립트는 없고 GUI와 명령어로 진행했어요. `innovus.cmd`에 남은 명령 기록과 실습 가이드를 참고해, 아래 순서로 따라가면 돼요.
-
-`read_mmmc` → LEF/Netlist 읽기 → Floorplan → Power Ring/Stripe → `place_design` → `ccopt_design` → `route_design` → `add_fillers` → `check_drc` / `check_connectivity`
-
-### ⚠️ 실행 전에 확인하세요
-- `3_SYN/5_SYN/2_TINY_PROJECT/my_syn.tcl`은 `comparator`용 내용이 들어 있어요. 다시 합성하려면 RTL 경로, 파일 이름, 출력 이름을 `counter6_down`에 맞게 바꿔야 해요.
-- `1_RTL/4_COMB_LOGIC/4_COMPARATOR/Makefile`의 Top은 `tb_bcd_to_7seg`로 되어 있어요. `tb_comparator`로 바꿔야 해요.
-- `1_RTL/0_SAMPLE_SCRIPT/Makefile`과 `2_SIM/4_SAMPLE/Makefile`의 `msim`은 `xmsim`의 오타예요.
-
-## 🔐 실무 개발환경을 고려하여 구성했어요.
-
-- 실습은 반도체 현업 개발 환경 중 하나인 Cadence사의 DDI(Digital Design Implementation), SSV(Silicon Signoff & Verification)를 이용해서 진행해요. 현업과 유사한 환경에서 실습을 경험해 보는 것은 여러분의 취업과 진로에 큰 도움이 될 거예요.
-
-### 🛠️ 도구 모음 및 개발/참조 환경은 다음과 같아요
----------------------
-- Cadence Xcelium (22.03) : (美) 케이던스사의 상업용 Logic Simulator
-- Cadence Genus (22.17) : RTL을 Gate-level Netlist로 바꿔주는 논리 합성 툴
-- Cadence Innovus (22.17) : Floorplan부터 Routing까지 담당하는 배치배선 툴
-- Xilinx Vivado : (美) AMD사의 FPGA용 IDE
-- EDA Playground : 웹 상에서 Logic Simulation을 할 수 있는 무료 웹 서비스
-- WSL : Windows상에서 Linux를 편리하게 사용할 수 있게 해주는 기능
-- Visual Studio Code : 여러분의 수명을 늘려줄 똑똑한 Editor Program
-- Git : 여러분의 프로젝트 관리와 협업을 도와줄 Source Control Management
-- [GitHub](https://github.com/) : Git 저장소를 Cloud Server에서 운영하는 오픈소스 덕후들의 성지
-
-표준 셀은 GPDK045(`gsclib045`) 45 nm 교육용 라이브러리를 사용해요.
+</details>
