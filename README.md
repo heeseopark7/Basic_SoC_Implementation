@@ -1,12 +1,13 @@
 # Basic SoC Implementation
 
-**Verilog RTL 설계부터 시뮬레이션, 논리 합성, 배치배선(PnR)까지 디지털 회로의 구현 과정을 실습한 프로젝트입니다.**
+**교수님과 함께한 SoC 설계 수업(SoC 102)에서 Verilog RTL 설계부터 배치배선(PnR)까지 실습한 기록입니다.**
 
-SoC 설계 수업에서 교수님의 지도를 받아 진행했습니다. 기본 논리회로와 SoC 구성 블럭을 Verilog로 작성하고, Cadence 상용 툴과 45 nm 교육용 표준 셀 라이브러리로 구현했습니다. 대표 결과물은 레이아웃까지 완성한 **3-bit Modulo-6 Down Counter**입니다.
+수업에서는 SoC를 이루는 기본 회로를 Verilog로 설계하고, 현업에서 쓰는 Cadence 툴로 시뮬레이션, 합성, 배치배선을 차례로 실습했습니다. 배운 과정은 Tiny Project인 **3-bit Modulo-6 Down Counter**에 처음부터 끝까지 적용했고, 수업 후에는 방학 과제로 기초 논리회로를 다시 설계하며 복습했습니다.
 
 | 항목 | 내용 |
 | --- | --- |
-| 기간 | 2026.07 – 2026.08 |
+| 과정 | SoC 102: Design (수업 실습 및 방학 과제) |
+| 기간 | 2026.07 수업, 2026.08 방학 과제 |
 | 언어 | Verilog HDL, Tcl, Makefile |
 | 툴 | Cadence Xcelium 22.03 (시뮬레이션), Genus 22.17 (합성), Innovus 22.17 (PnR) |
 | 공정 라이브러리 | GPDK045 / gsclib045 (45 nm 교육용) |
@@ -16,7 +17,20 @@ SoC 설계 수업에서 교수님의 지도를 받아 진행했습니다. 기본
   <em>counter6_down의 배치배선 결과 (Innovus)</em>
 </p>
 
-## 대표 프로젝트: 3-bit Modulo-6 Down Counter
+## 수업에서 배운 내용
+
+| 단계 | 수업 내용 | 실습 결과 |
+| --- | --- | --- |
+| 1. 개발 환경 | Linux와 CLI 사용법, Git/GitHub로 결과물 관리 | 이 저장소 |
+| 2. SoC 구성 블럭 | 조합회로, 순차회로, FSM의 Verilog 모델링과 테스트벤치 작성 | [조합회로](1_RTL/4_COMB_LOGIC), [순차회로](1_RTL/5_SEQ_LOGIC), [FSM](1_RTL/6_FSM) |
+| 3. 시뮬레이션 | Xcelium의 컴파일 → Elaboration → 시뮬레이션 흐름, SimVision 파형 확인 | 블럭별 Makefile과 테스트벤치 |
+| 4. 논리 합성 | 라이브러리와 SDC 적용, Generic → Map → Opt 3단계 합성, 리포트 읽기 | [블럭별 Netlist와 리포트](3_SYN/5_SYN) |
+| 5. 배치배선 | MMMC 설정, Floorplan, 전원 배선, 배치, CTS, 라우팅, DRC/Connectivity 검증 | [샘플 카운터와 Tiny Project](5_APR/7_APR) |
+| 6. Tiny Project | 1~5단계를 하나의 설계에 적용 | [`counter6_down`](1_RTL/2_TINY_PROJECT) |
+
+배치배선은 수업에서 제공한 8-bit 샘플 카운터로 먼저 연습했고, 이때는 DRC 위반 없이 마쳤습니다. 이어서 같은 과정을 Tiny Project에 적용했습니다.
+
+## Tiny Project: 3-bit Modulo-6 Down Counter
 
 `i_en`이 1이면 5 → 4 → 3 → 2 → 1 → 0을 반복하고, 0이면 현재 값을 유지하는 동기식 카운터입니다. 같은 설계를 RTL에서 레이아웃까지 단계별로 구현했습니다.
 
@@ -65,11 +79,11 @@ Floorplan → Power Ring/Stripe → 배치 → CTS → 라우팅 → Filler 삽�
 
 [DRC 리포트](5_APR/7_APR/2_TINY_PROJECT/counter6_down.drc.rpt) · [Connectivity 리포트](5_APR/7_APR/2_TINY_PROJECT/counter6_down.conn.rpt)
 
-**남은 DRC 위반:** 4개 모두 VDD 링과 VSS 링 사이에서 발생했습니다. 리포트상 두 링의 간격은 0.1 µm인데, 상위 메탈(Metal10, Metal11)은 최소 0.2 µm 이상 떨어져야 합니다. 신호 배선에서는 위반이 없으므로, 링 간격을 넓혀 Floorplan과 전원 배선을 다시 하는 것이 다음 과제입니다.
+**남은 DRC 위반:** 4개 모두 VDD 링과 VSS 링 사이에서 발생했습니다. 두 메탈층(Metal10, Metal11)은 최소 0.2 µm 이상 떨어져야 하고 실습 가이드의 링 간격도 0.2 µm인데, 제 결과에서는 0.1 µm로 나왔습니다. 신호 배선에는 위반이 없으므로, 링 간격 설정을 가이드 값으로 바로잡고 전원 배선부터 다시 진행할 계획입니다.
 
-## 구현한 블럭
+## 설계한 블럭
 
-### SoC 구성 블럭
+### 수업 실습: SoC 구성 블럭
 
 GPIO, 인터럽트, 버스, 레지스터처럼 SoC에서 자주 쓰는 회로를 작은 단위로 설계하고 합성했습니다.
 
@@ -89,12 +103,14 @@ GPIO, 인터럽트, 버스, 레지스터처럼 SoC에서 자주 쓰는 회로를
 | [`simple_register`](1_RTL/5_SEQ_LOGIC/5_REGISTER_MAP) | Write enable이 있는 32-bit 레지스터 | 32 | 262.656 |
 | [`FSM` (Mealy)](1_RTL/6_FSM/2_MEALY_MACHINE) | 같은 비트가 3번 이상 연속되는지 검출 | 14 | 33.858 |
 
-### 기초 논리회로
+### 방학 과제: 기초 논리회로
+
+수업에서 익힌 과정을 반복하며 디지털 논리의 기초를 다졌습니다.
 
 - [**조합회로 23종**](1_RTL/1_TASK/1_LOGIC_CIRCUIT/1_Comb_logic): 가산기, Carry Lookahead, BCD 가산기, 곱셈기, 비교기, 디코더, 인코더, MUX. 대부분 Gate-level, Dataflow, Behavioral 세 방식으로 작성했습니다.
 - [**순차회로 14종**](1_RTL/1_TASK/1_LOGIC_CIRCUIT/2_Seq_logic): Latch, D/JK/T Flip-flop, Sequence Detector FSM. 14종 모두 테스트벤치를 만들고 합성했습니다.
 
-## 문제 분석
+## 실습하며 만난 문제
 
 ### Moore FSM이 합성되지 않는 문제
 
@@ -106,10 +122,10 @@ GPIO, 인터럽트, 버스, 레지스터처럼 SoC에서 자주 쓰는 회로를
 
 ## 다음 단계
 
-- [ ] 전원 링 간격을 조정해 DRC 위반 해결
+- [ ] 전원 링 간격을 0.2 µm 이상으로 고쳐 DRC 위반 해결
 - [ ] Moore FSM의 상태 로직을 분리하고 다시 합성
 - [ ] 설계별 SDC 작성과 타이밍 재분석
-- [ ] Conformal LEC로 RTL과 Netlist의 등가성 검증
+- [ ] 실습 가이드의 Conformal LEC 과정으로 RTL과 Netlist의 등가성 검증
 - [ ] GDSII 출력
 
 ## 저장소 구조
@@ -117,8 +133,8 @@ GPIO, 인터럽트, 버스, 레지스터처럼 SoC에서 자주 쓰는 회로를
 ```text
 Basic_SoC_Implementation
 ├── 0_DOCS   README 이미지
-├── 1_RTL    Verilog RTL, 테스트벤치
-├── 2_SIM    기초 순차회로 시뮬레이션
+├── 1_RTL    Verilog RTL, 테스트벤치 (1_TASK: 방학 과제)
+├── 2_SIM    방학 과제 시뮬레이션
 ├── 3_SYN    라이브러리, SDC, Genus 스크립트와 합성 결과
 ├── 4_EC     등가성 검증 (예정)
 └── 5_APR    물리 라이브러리, 입력 Netlist, Innovus 작업 결과
