@@ -1,6 +1,6 @@
 # Basic SoC Implementation
 
-**교수님과 함께한 SoC 설계 수업(SoC 102)에서 Verilog RTL 설계부터 배치배선(PnR)까지 실습한 기록입니다.**
+**SoC 수업에서 Verilog RTL 설계부터 배치배선(PnR)까지 실습한 기록입니다.**
 
 수업에서는 SoC를 이루는 기본 회로를 Verilog로 설계하고, 현업에서 쓰는 Cadence 툴로 시뮬레이션, 합성, 배치배선을 차례로 실습했습니다. 배운 과정은 Tiny Project인 **3-bit Modulo-6 Down Counter**에 처음부터 끝까지 적용했고, 수업 후에는 방학 과제로 기초 논리회로를 다시 설계하며 복습했습니다.
 
